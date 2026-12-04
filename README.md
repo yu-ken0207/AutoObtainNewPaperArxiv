@@ -1,8 +1,8 @@
-# ArXiv Paper Fetcher
+# arxiv-ollama-digest
 
 **English** | [繁體中文](README.zh-TW.md)
 
-[![Tests](https://github.com/yu-ken0207/AutoObtainNewPaperArxiv/actions/workflows/test.yml/badge.svg)](https://github.com/yu-ken0207/AutoObtainNewPaperArxiv/actions/workflows/test.yml)
+[![Tests](https://github.com/yu-ken0207/arxiv-ollama-digest/actions/workflows/test.yml/badge.svg)](https://github.com/yu-ken0207/arxiv-ollama-digest/actions/workflows/test.yml)
 
 Fetches the newest arXiv papers on a topic through the official arXiv API and translates each abstract with a model running in your own [Ollama](https://ollama.com), so a day of new research can be skimmed in your own language. The result is a Markdown digest: title, first author, dates, link, and the translated abstract.
 

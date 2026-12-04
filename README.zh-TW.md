@@ -1,8 +1,8 @@
-# ArXiv Paper Fetcher
+# arxiv-ollama-digest
 
 [English](README.md) | **繁體中文**
 
-[![Tests](https://github.com/yu-ken0207/AutoObtainNewPaperArxiv/actions/workflows/test.yml/badge.svg)](https://github.com/yu-ken0207/AutoObtainNewPaperArxiv/actions/workflows/test.yml)
+[![Tests](https://github.com/yu-ken0207/arxiv-ollama-digest/actions/workflows/test.yml/badge.svg)](https://github.com/yu-ken0207/arxiv-ollama-digest/actions/workflows/test.yml)
 
 用 arXiv 官方 API 抓某個主題最新的論文，再用你自己電腦上 [Ollama](https://ollama.com) 跑的模型翻譯摘要，一天的新研究可以用中文很快掃過。結果是一份 Markdown 摘要：標題、第一作者、日期、連結、翻好的摘要。
 

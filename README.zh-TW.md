@@ -2,70 +2,77 @@
 
 [English](README.md) | **繁體中文**
 
-自動從 arXiv 抓某個主題最新的論文（預設是 RAG），列出標題、連結、第一作者、日期，並把摘要翻成繁體中文，方便快速掃過新研究。
+[![Tests](https://github.com/yu-ken0207/AutoObtainNewPaperArxiv/actions/workflows/test.yml/badge.svg)](https://github.com/yu-ken0207/AutoObtainNewPaperArxiv/actions/workflows/test.yml)
 
-## 做什麼
+用 arXiv 官方 API 抓某個主題最新的論文，再用你自己電腦上 [Ollama](https://ollama.com) 跑的模型翻譯摘要，一天的新研究可以用中文很快掃過。結果是一份 Markdown 摘要：標題、第一作者、日期、連結、翻好的摘要。
 
-1. 用 arXiv 官方 API（[`arxiv`](https://pypi.org/project/arxiv/) 套件）照投稿日期抓最新的論文
-2. 把摘要翻成繁體中文
-3. 印出每篇的標題、連結、第一作者、發表與更新日期、翻譯後的摘要
-
-目前程式印完第一篇就停（`main.py` 裡的 `break`），拿掉就會印全部。
+摘要只會送到你自己的 Ollama，也不需要申請 API 金鑰。
 
 ## 安裝
 
-需要 Python 3.8 以上。
+需要 Python 3.10 以上，以及裝了能翻譯的模型的 Ollama：
 
 ```bash
 pip install -r requirements.txt
+ollama pull gemma4:e4b
 ```
 
 ## 使用
 
 ```bash
-python main.py
+python main.py "cat:cs.RO"                      # 最新 10 篇機器人論文，印在畫面上
+python main.py "RAG" -n 20 -o rag.md            # 20 篇，存成 Markdown 檔
+python main.py "cat:cs.CL" --to Japanese        # 翻成別的語言
+python main.py "cat:cs.CV" --no-translate       # 只要英文，不需要 Ollama
 ```
 
-輸出長這樣（2026-10-31 實際執行，摘要那行省略）：
+查詢字串照 [arXiv API 的搜尋語法](https://info.arxiv.org/help/api/user-manual.html#query_details)：`cat:cs.RO` 是整個分類，`ti:diffusion` 搜標題，`au:Hinton` 搜作者，可以用 `AND`／`OR` 組合。
 
-```text
-Title: Decompose, Estimate, Select: Coverage-Aware Context Construction for Long-Form RAG
-URL: http://arxiv.org/abs/2610.40314v1
-First author: He Tu
-Published: 2026-10-29
-Updated: 2026-10-29
-Summary (translated): （摘要的繁體中文翻譯）
+輸出範例（`python main.py "cat:cs.RO" -n 3`，2026-12-04 執行，摘要只留開頭）：
+
+```markdown
+# arXiv: cat:cs.RO
+
+3 papers, fetched 2026-12-04
+
+## 1. LoopDrive: Compact End-to-End Autonomous Driving with Selectively Looped Transformers
+
+Haodi Weng et al. · published 2026-12-03 · https://arxiv.org/abs/2612.06316v1
+
+端到端的自動駕駛越來越依賴 Transformer 架構，但其不斷增長的參數數量和推論成本仍然是實時部署的主要障礙。…
+
+## 2. Introspective Features for Failure Prediction in Vision-Language-Action Models
+
+Ziyao Shangguan et al. · published 2026-12-03 · https://arxiv.org/abs/2612.06308v1
+
+現有的視覺-語言-動作模型（VLAs）的失敗預測方法，依賴於從策略輸入、輸出和潛在表徵中獲取的資訊。…
 ```
 
-## 設定
+用 GPU 跑 gemma4:e4b，這三篇摘要總共約 17 秒。大一點的模型翻得比較好，但比較慢。
 
-都在 `config.py`：
+## 參數
 
-| 設定 | 預設值 | 說明 |
+| 參數 | 預設 | |
 |---|---|---|
-| `query` | `"RAG"` | 搜尋條件，語法同 [arXiv API](https://info.arxiv.org/help/api/user-manual.html)，例如 `cat:cs.CL` 是整個計算語言學分類 |
-| `max_results` | `20` | 最多抓幾篇 |
-| `sort_by` | `"SubmittedDate"` | 排序方式，也可以用 `Relevance`、`LastUpdatedDate` |
-| `to_lang` | `"zh-Hant"` | 摘要翻成哪種語言 |
+| `query` | （必填） | arXiv 查詢字串 |
+| `-n`、`--max` | `10` | 篇數 |
+| `--sort` | `submitted` | `submitted`（投稿日期新到舊）、`updated`（更新日期新到舊）或 `relevance`（最相關） |
+| `--to` | `Traditional Chinese (Taiwan)` | 要翻成的語言，用跟人說話的方式寫就可以 |
+| `--model` | `gemma4:e4b` | 負責翻譯的 Ollama 模型 |
+| `--ollama` | `http://localhost:11434` | Ollama 的位址，Ollama 在別台電腦時用 |
+| `--no-translate` | | 摘要維持英文 |
+| `-o`、`--out` | | 存成檔案，不印在畫面上 |
 
-## 注意
-
-翻譯用的是 Microsoft Edge 瀏覽器內建翻譯的端點，不是正式的 Azure Translator API：不用金鑰，但隨時可能失效或被限制。要長期使用，建議改接 [Azure Translator](https://learn.microsoft.com/zh-tw/azure/ai-services/translator/)。
+有一篇翻不出來（例如模型逾時）時，那篇維持英文，其他照常翻。Ollama 沒開或模型還沒下載時，程式會在搜尋前就停下來，告訴你要怎麼做。
 
 ## 檔案
 
-- `main.py`：入口
-- `config.py`：設定
-- `fetch_papers/arxiv_fetcher.py`：呼叫 arXiv API
-- `data_processing/translate.py`：翻譯
+- `main.py`：命令列
+- `papers.py`：arXiv 搜尋
+- `translate.py`：透過 Ollama 翻譯
+- `digest.py`：產生 Markdown 摘要
+- `tests/`：單元測試，`PYTHONPATH=. python -m unittest discover -s tests`
 
-## 參考資料
-
-- arXiv API：https://info.arxiv.org/help/api/basics.html
-- Azure Translator：https://learn.microsoft.com/zh-tw/azure/ai-services/translator/
-- https://learn.microsoft.com/zh-tw/previous-versions/xamarin/xamarin-forms/data-cloud/azure-cognitive-services/text-translation
-- https://ithelp.ithome.com.tw/m/articles/10263168
-
-## License
+## 授權
 
 Apache-2.0，見 [LICENSE](LICENSE)。

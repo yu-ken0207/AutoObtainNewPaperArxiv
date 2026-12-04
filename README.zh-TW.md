@@ -10,7 +10,7 @@
 
 ## 安裝
 
-需要 Python 3.10 以上，以及裝了能翻譯的模型的 Ollama：
+需要 Python 3.11 以上，以及裝了能翻譯的模型的 Ollama：
 
 ```bash
 pip install -r requirements.txt

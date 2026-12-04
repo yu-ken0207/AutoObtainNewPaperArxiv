@@ -10,7 +10,7 @@ The abstracts are sent only to your own Ollama. No API key is needed.
 
 ## Install
 
-Python 3.10 or later, and Ollama with a model that can translate:
+Python 3.11 or later, and Ollama with a model that can translate:
 
 ```bash
 pip install -r requirements.txt

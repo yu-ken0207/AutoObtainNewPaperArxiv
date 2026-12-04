@@ -1,0 +1,15 @@
+name: open-pushscan
+# Checks every push and pull request for things that should not be public.
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  open-pushscan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: yu-ken0207/open-pushscan@main
+        with:
+          team-rules: ${{ secrets.OPEN_PUSHSCAN_RULES }}

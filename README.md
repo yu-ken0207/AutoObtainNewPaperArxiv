@@ -8,6 +8,10 @@ Fetches the newest arXiv papers on a topic through the official arXiv API and tr
 
 The abstracts are sent only to your own Ollama. No API key is needed.
 
+![Fetching the two newest robotics papers and translating their abstracts into Traditional Chinese](docs/demo.gif)
+
+<sub>Fetching the two newest robotics papers and translating them with gemma4:e4b. The wait for the model is shortened.</sub>
+
 ## Install
 
 Python 3.11 or later, and Ollama with a model that can translate:
